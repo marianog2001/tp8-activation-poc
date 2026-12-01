@@ -1,0 +1,15 @@
+# Node
+node_modules/
+dist/
+coverage/
+
+# Environment variables
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
