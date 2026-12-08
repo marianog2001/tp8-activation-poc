@@ -1,0 +1,15 @@
+# Se copia solo lo necesario al build; node_modules y dist se generan dentro.
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.gitignore
+*.log
+coverage
+**/coverage
+.vscode
+.idea
+docs
+README.md
+**/*.md

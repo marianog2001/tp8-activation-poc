@@ -1,0 +1,32 @@
+{
+  "name": "@tp8/kafka-toolkit",
+  "version": "1.0.0",
+  "description": "Idempotencia, reintentos, DLQ y outbox transaccional para los servicios de la POC",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch"
+  },
+  "dependencies": {
+    "@tp8/contracts": "file:../contracts",
+    "mongoose": "^8.0.0"
+  },
+  "peerDependencies": {
+    "mongoose": ">=8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.2"
+  }
+}

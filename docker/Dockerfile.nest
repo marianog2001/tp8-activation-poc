@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1
+# ---------------------------------------------------------------------------
+# Build multi-etapa genérico para los servicios NestJS del monorepo.
+# Se usa con:  docker build --build-arg APP_NAME=activation-api ...
+# El contexto DEBE ser la raíz del repo (para ver apps/ y libs/).
+# ---------------------------------------------------------------------------
+
+FROM node:24-alpine AS build
+WORKDIR /repo
+
+# 1) Librerías compartidas: primero las dependencias y el build de TS,
+#    porque las apps las importan como @tp8/contracts y @tp8/kafka-toolkit.
+COPY libs/contracts/package.json libs/contracts/package-lock.json* ./libs/contracts/
+COPY libs/kafka-toolkit/package.json libs/kafka-toolkit/package-lock.json* ./libs/kafka-toolkit/
+
+RUN cd libs/contracts && npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+COPY libs/contracts ./libs/contracts
+RUN cd libs/contracts && npm run build
+
+RUN cd libs/kafka-toolkit && npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+COPY libs/kafka-toolkit ./libs/kafka-toolkit
+RUN cd libs/kafka-toolkit && npm run build
+
+# 2) Dependencias de la app. La estructura apps/<nombre> se conserva para que
+#    resuelva bien los file:../../libs/* de su package.json.
+ARG APP_NAME
+COPY apps/${APP_NAME}/package.json apps/${APP_NAME}/package-lock.json* ./apps/${APP_NAME}/
+RUN cd apps/${APP_NAME} && npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+# 3) Código de la app y build (nest build -> dist/).
+COPY apps/${APP_NAME} ./apps/${APP_NAME}
+RUN cd apps/${APP_NAME} && npm run build
+
+
+FROM node:24-alpine AS runtime
+WORKDIR /repo
+ENV NODE_ENV=production
+
+ARG APP_NAME
+COPY --from=build /repo/libs ./libs
+COPY --from=build /repo/apps/${APP_NAME} ./apps/${APP_NAME}
+
+WORKDIR /repo/apps/${APP_NAME}
+EXPOSE 3000
+CMD ["node", "dist/main.js"]

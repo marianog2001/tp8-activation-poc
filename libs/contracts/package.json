@@ -1,0 +1,25 @@
+{
+  "name": "@tp8/contracts",
+  "version": "1.0.0",
+  "description": "Contratos de eventos de la POC de activación: sobre común, tipos de payload y nombres de topics",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^6.0.2"
+  }
+}
